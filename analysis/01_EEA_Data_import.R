@@ -18,6 +18,12 @@ Pep <- enzyme_as_data_table(paths, func = read_Pep)
 list_data <- purrr::map(list(Gly = Gly, Xyl = Xyl, NAG = NAG, Pho = Pho, Cbh = Cbh, Ldopa = Ldopa, Pep = Pep), convert_to_numeric)
 list_data <- purrr::map(list_data, calculate_median)
 
+# Wide table of the median activities: one row per sample, one column per enzyme
+stopifnot(all(purrr::map_lgl(list_data, ~ identical(.x$sample, list_data$Gly$sample))))
+data_raw_EEA <- data.table::data.table(sample = list_data$Gly$sample, purrr::map_dfc(list_data, "median"))
+data.table::setnames(data_raw_EEA, names(list_data), paste0(tolower(names(list_data)), ".median"))
+data_raw_EEA[sample == "S09_K_C1", 2:8 := NA_real_]
+
 # Calculate pre-determined enzyme ratios. For more information the functions.R file. Set the column name as mean or median according to the preference in line above.
 ER_data <- calculate_enzyme_ratios(list_data, column_name = "median")
 ER_data[ER_data$sample =="S09_K_C1"][,7:9] <- NA
