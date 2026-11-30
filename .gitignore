@@ -6,3 +6,5 @@
 data/*
 output/*
 analysis/mixed_models_book_notes.R
+.positai
+.DS_Store
